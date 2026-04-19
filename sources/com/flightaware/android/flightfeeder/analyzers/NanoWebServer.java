@@ -6,7 +6,7 @@
  * This file has been modified by ebctech (https://github.com/ebc81), 2024-2025.
  * Modifications:
  *   - Replaced FlightAware App / LocationService references with
- *     eu.ebctech.dump1090.service.MyService and GlobalServiceStatus
+ *     AnalyzerBridge.getLocation() (GPLv2 boundary refactoring, 2025)
  *   - Removed FlightAware BuildConfig import
  *
  * Source of modified GPLv2 components:
@@ -32,9 +32,6 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Map;
-
-import eu.ebctech.dump1090.databindings.GlobalServiceStatus;
-import eu.ebctech.dump1090.service.MyService;
 
 
 public class NanoWebServer extends NanoHTTPD {
@@ -194,10 +191,11 @@ public class NanoWebServer extends NanoHTTPD {
 				JSONObject receiver = new JSONObject();
 
 
-				if (MyService.sLocation != null) {
+				com.google.android.gms.maps.model.LatLng _loc = AnalyzerBridge.getLocation();
+				if (_loc != null) {
 					try {
-						receiver.put("lat", MyService.sLocation.latitude);
-						receiver.put("lon", MyService.sLocation.longitude);
+						receiver.put("lat", _loc.latitude);
+						receiver.put("lon", _loc.longitude);
 						//receiver.put("version", App.sVersion);
 						receiver.put("refresh", 1000);
 						receiver.put("history", 120);

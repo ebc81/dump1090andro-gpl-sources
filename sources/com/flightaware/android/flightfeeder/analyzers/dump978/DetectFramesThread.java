@@ -1,8 +1,19 @@
-package com.flightaware.android.flightfeeder.analyzers.dump978;
+/*
+ * Originally from FlightAware ADSB Flight Scanner for Android
+ * Copyright (C) FlightAware, LLC
+ * Licensed under the GNU General Public License, version 2 (GPLv2).
+ *
+ * This file has been modified by ebctech (https://github.com/ebc81), 2025.
+ * Modifications:
+ *   - Replaced eu.ebctech.dump1090.BuildConfig.DEBUG with AnalyzerBridge.isDebug() (GPLv2 boundary refactoring, 2025)
+ *
+ * Source of modified GPLv2 components:
+ * https://github.com/ebc81/dump1090andro-gpl-sources
+ */package com.flightaware.android.flightfeeder.analyzers.dump978;
 
 import java.util.Arrays;
 
-import eu.ebctech.dump1090.BuildConfig;
+import com.flightaware.android.flightfeeder.analyzers.AnalyzerBridge;
 
 
 public class DetectFramesThread extends Thread {
@@ -316,7 +327,7 @@ public class DetectFramesThread extends Thread {
 
 	@Override
 	public void run() {
-		if (BuildConfig.DEBUG)
+		if (AnalyzerBridge.isDebug())
 			System.out.println("Started analyzing phi");
 
 		while (!Dump978.sExit) {
@@ -330,7 +341,7 @@ public class DetectFramesThread extends Thread {
 			processPhi();
 		}
 
-		if (BuildConfig.DEBUG)
+		if (AnalyzerBridge.isDebug())
 			System.out.println("Stopped analyzing phi");
 	}
 

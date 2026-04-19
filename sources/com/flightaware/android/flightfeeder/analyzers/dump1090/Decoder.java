@@ -5,9 +5,10 @@
  *
  * This file has been modified by ebctech (https://github.com/ebc81), 2024-2025.
  * Modifications:
- *   - Replaced LocationService with eu.ebctech.dump1090.service.MyService
- *   - Added imports: GlobalServiceStatus, LoggerEbc, LatLng
- *   - Replaced FlightAware BuildConfig with eu.ebctech.dump1090.BuildConfig
+ *   - Replaced LocationService with AnalyzerBridge.getLocation() (GPLv2 boundary refactoring, 2025)
+ *   - Replaced eu.ebctech.dump1090.BuildConfig.DEBUG with AnalyzerBridge.isDebug()
+ *   - Replaced LoggerEbc with AnalyzerBridge.getLogger()
+ *   - Removed unused GlobalServiceStatus import
  *   - Extended MAX_RANGE from 200 nm to 300 nm
  *
  * Source of modified GPLv2 components:
@@ -22,14 +23,10 @@ import android.util.SparseArray;
 
 
 import com.flightaware.android.flightfeeder.analyzers.Aircraft;
+import com.flightaware.android.flightfeeder.analyzers.AnalyzerBridge;
 import com.flightaware.android.flightfeeder.analyzers.RawPosition;
 import com.flightaware.android.flightfeeder.analyzers.RecentAircraftCache;
 import com.google.android.gms.maps.model.LatLng;
-
-import eu.ebctech.dump1090.BuildConfig;
-import eu.ebctech.dump1090.databindings.GlobalServiceStatus;
-import eu.ebctech.dump1090.service.MyService;
-import eu.ebctech.dump1090.tools.LoggerEbc;
 
 
 public class Decoder {
@@ -347,11 +344,11 @@ public class Decoder {
 			}
 			else
 			{
-				LatLng pos = MyService.sLocation;
+				LatLng pos = AnalyzerBridge.getLocation();
 				if ( pos != null)
 				{
-					surface_rlat = pos.latitude;// MyService.sLocation.latitude;
-					surface_rlon = pos.longitude;//MyService.sLocation.longitude;
+					surface_rlat = pos.latitude;// AnalyzerBridge.getLocation().latitude;
+					surface_rlon = pos.longitude;//AnalyzerBridge.getLocation().longitude;
 				}
 			}
 
@@ -400,7 +397,7 @@ public class Decoder {
 		else if (lon > 180)
 			lon -= 360;
 
-		LatLng pos = MyService.sLocation;
+		LatLng pos = AnalyzerBridge.getLocation();
 
 		if (pos == null )
 		{
@@ -459,8 +456,8 @@ public class Decoder {
 		}
 		else
 		{
-			LatLng pos = MyService.sLocation;
-			if (pos!= null /*MyService.sLocation != null*/) { // Try ground station
+			LatLng pos = AnalyzerBridge.getLocation();
+			if (pos!= null /*AnalyzerBridge.getLocation() != null*/) { // Try ground station
 				latr = pos.latitude;
 				lonr = pos.longitude;
 				maxRange = GS_MAX_RANGE;
@@ -509,7 +506,7 @@ public class Decoder {
 			return false; // Time to give up - Longitude error
 
 		float[] results = new float[1];
-		LatLng pos = MyService.sLocation;
+		LatLng pos = AnalyzerBridge.getLocation();
 		results[0] = 0;
 		if ( pos != null)
 		{
@@ -651,7 +648,7 @@ public class Decoder {
 		Aircraft aircraft = RecentAircraftCache.get(icao);
 		if (aircraft == null) {
 			aircraft = new Aircraft(icao);
-			LoggerEbc.i("Decoder RecentAircraftCache.add " + icao);
+			AnalyzerBridge.getLogger().i("Decoder RecentAircraftCache.add " + icao);
 			RecentAircraftCache.add(icao, aircraft);
 		}
 
@@ -878,7 +875,7 @@ public class Decoder {
 						aircraft.setSquawk(decodeId13Field(id13Field));
 				}
 			} else if (type == 29) { // Aircraft Trajectory Intent
-				if (BuildConfig.DEBUG) {
+				if (AnalyzerBridge.isDebug()) {
 					System.out.println(aircraft.getIdentity());
 					System.out.println("29:" + subType);
 				}
@@ -893,7 +890,7 @@ public class Decoder {
 
 						aircraft.setSelectedAltitude(selectedAlt);
 
-						if (BuildConfig.DEBUG)
+						if (AnalyzerBridge.isDebug())
 							System.out.println("Alt: " + selectedAlt + " "
 									+ aircraft.getAltitudeSource());
 					}
@@ -904,18 +901,18 @@ public class Decoder {
 							aircraft.setSelectedHeading(selectedHeading);
 							aircraft.setTrackAngle(null);
 
-							if (BuildConfig.DEBUG)
+							if (AnalyzerBridge.isDebug())
 								System.out.println("Head: " + selectedHeading);
 						} else { // track angle
 							aircraft.setSelectedHeading(null);
 							aircraft.setTrackAngle(selectedHeading);
 
-							if (BuildConfig.DEBUG)
+							if (AnalyzerBridge.isDebug())
 								System.out.println("Track: " + selectedHeading);
 						}
 					}
 
-					if (BuildConfig.DEBUG)
+					if (AnalyzerBridge.isDebug())
 						System.out
 								.println("Auto pilot: "
 										+ ((message.mBytes[5] & 0x4) == 0x4 || (message.mBytes[8] & 0x4) == 0x4));
@@ -940,7 +937,7 @@ public class Decoder {
 
 						aircraft.setSelectedAltitude(selectedAlt);
 
-						if (BuildConfig.DEBUG)
+						if (AnalyzerBridge.isDebug())
 							System.out.println("Alt: " + selectedAlt + " "
 									+ aircraft.getAltitudeSource());
 					}
@@ -951,7 +948,7 @@ public class Decoder {
 
 					aircraft.setBaroSetting(selectedBaro);
 
-					if (BuildConfig.DEBUG)
+					if (AnalyzerBridge.isDebug())
 						System.out.println("Baro: " + selectedBaro);
 
 					// Heading
@@ -969,13 +966,13 @@ public class Decoder {
 
 						aircraft.setSelectedHeading(selectedHeading);
 
-						if (BuildConfig.DEBUG)
+						if (AnalyzerBridge.isDebug())
 							System.out.println("Track: " + selectedHeading);
 					}
 
 					// Status
 					if ((message.mBytes[9] & 0x2) == 0x2) {
-						if (BuildConfig.DEBUG) {
+						if (AnalyzerBridge.isDebug()) {
 							System.out.println("Auto pilot: "
 									+ ((message.mBytes[9] & 0x1) == 0x1));
 							System.out.println("VNav: "
@@ -994,7 +991,7 @@ public class Decoder {
 						aircraft.setOnApproach((message.mBytes[10] & 0x10) == 0x10);
 						aircraft.setTcasEnabled((message.mBytes[10] & 0x8) == 0x8);
 					} else {
-						if (BuildConfig.DEBUG) {
+						if (AnalyzerBridge.isDebug()) {
 							System.out.println("Auto pilot: false");
 							System.out.println("VNav: false");
 							System.out.println("Hold: false");

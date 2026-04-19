@@ -7,18 +7,14 @@
  * Modifications:
  *   - Removed getDeviceName() utility method (USB path logic no longer needed)
  *   - Removed sRange, sReadThread fields
- *   - Replaced LocationService import with eu.ebctech.dump1090.service.MyService
  *   - Stubbed computeRange() to no-op (range computation moved to higher-level layer)
+ *   - GPLv2 boundary refactoring (2025): removed eu.ebctech back-import (MyService was
+ *     only referenced in the now-stubbed computeRange body)
  *
  * Source of modified GPLv2 components:
  * https://github.com/ebc81/dump1090andro-gpl-sources
  */
 package com.flightaware.android.flightfeeder.analyzers;
-import android.location.Location;
-
-import eu.ebctech.dump1090.service.MyService;
-
-
 public class Analyzer {
 
 	//private static final String DEFAULT_USBFS_PATH = "/dev/bus/usb";

@@ -1,16 +1,22 @@
+/*
+ * Originally from FlightAware ADSB Flight Scanner for Android
+ * Copyright (C) FlightAware, LLC
+ * Licensed under the GNU General Public License, version 2 (GPLv2).
+ *
+ * This file has been modified by ebctech (https://github.com/ebc81), 2024-2025.
+ * Modifications:
+ *   - Replaced eu.ebctech export dispatch with AnalyzerBridge.getExportDispatcher() (GPLv2 boundary refactoring, 2025)
+ *   - Replaced eu.ebctech.dump1090.BuildConfig.DEBUG with AnalyzerBridge.isDebug()
+ *   - Replaced LoggerEbc with AnalyzerBridge.getLogger()
+ *
+ * Source of modified GPLv2 components:
+ * https://github.com/ebc81/dump1090andro-gpl-sources
+ */
 package com.flightaware.android.flightfeeder.analyzers.dump1090;
 
 
+import com.flightaware.android.flightfeeder.analyzers.AnalyzerBridge;
 import com.flightaware.android.flightfeeder.analyzers.AvrFormatActiveMessageQueue;
-
-
-import eu.ebctech.dump1090.BuildConfig;
-
-import eu.ebctech.dump1090.export.ExportManager;
-import eu.ebctech.dump1090.export.ExportMessage;
-import eu.ebctech.dump1090.export.avr.ExportAVRServerMessageQueue;
-import eu.ebctech.dump1090.export.beast.ExportBeastServerMessageQueue;
-import eu.ebctech.dump1090.tools.LoggerEbc;
 
 public class DetectModeSThread extends Thread {
 
@@ -421,17 +427,7 @@ public class DetectModeSThread extends Thread {
 
 			ModeSMessageQueue.offer(modeS);
 
-			if ( ExportManager.Companion.getExport_avrServerEnabled() || ExportManager.Companion.getExport_beastServerEnabled())
-			{
-				ExportMessage expMsg = new ExportMessage();
-				expMsg.setModeSMessage(modeS);
-				if (ExportManager.Companion.getExport_avrServerEnabled())
-					ExportAVRServerMessageQueue.offer(expMsg);
-
-				if (ExportManager.Companion.getExport_beastServerEnabled())
-					ExportBeastServerMessageQueue.offer(expMsg);
-
-			}
+			AnalyzerBridge.getExportDispatcher().onRawFrameDetected(modeS);
 
 			// move the loop pointer so we don't rescan this part
 			i += signal_len;
@@ -440,8 +436,8 @@ public class DetectModeSThread extends Thread {
 
 	@Override
 	public void run() {
-		//if (BuildConfig.DEBUG)
-		LoggerEbc.d("Started analyzing vectors");
+		//if (AnalyzerBridge.isDebug())
+		AnalyzerBridge.getLogger().d("Started analyzing vectors");
 
 		while (!Dump1090.sExit) {
 			int[] vector = MagnitudeVectorQueue.take();
@@ -457,7 +453,7 @@ public class DetectModeSThread extends Thread {
 			mClockCount += vector.length * 5;
 		}
 
-		if (BuildConfig.DEBUG)
+		if (AnalyzerBridge.isDebug())
 			System.out.println("Stopped analyzing vectors");
 	}
 

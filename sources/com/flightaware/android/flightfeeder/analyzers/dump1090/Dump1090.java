@@ -9,7 +9,7 @@
  *   - Replaced start(UsbManager, UsbDevice) with startEbc()
  *   - Replaced stop() with stopEbc()
  *   - Removed sListener callback system
- *   - Added MySettings for configuration
+ *   - Removed unused MySettings import (GPLv2 boundary refactoring, 2025)
  *
  * Source of modified GPLv2 components:
  * https://github.com/ebc81/dump1090andro-gpl-sources
@@ -19,17 +19,13 @@ package com.flightaware.android.flightfeeder.analyzers.dump1090;
 //import com.flightaware.android.flightfeeder.BuildConfig;
 import com.flightaware.android.flightfeeder.analyzers.Analyzer;
 
-import com.flightaware.android.flightfeeder.analyzers.dump1090.Decoder.CorrectionLevel;
-
-import eu.ebctech.dump1090.tools.MySettings;
-
 //import marto.rtl_tcp_andro.core.RtlTcp;
 //import marto.rtl_tcp_andro.core.RtlTcp.RtlTcpProcessListener;
 
 public class Dump1090 extends Analyzer {
 
 	static {
-		Decoder.init(CorrectionLevel.ONE_BIT);
+		Decoder.init(Decoder.CorrectionLevel.ONE_BIT);
 	}
 
 	private static Thread sComputeThread;
