@@ -4,7 +4,9 @@
 
 This repository fulfills the written offer requirement of the
 **GNU General Public License, version 2 (GPLv2)** for the
-[Dump1090 for Android](https://github.com/ebc81/dump1090andro) application.
+**Dump1090 for Android** application, available on Google Play:
+
+> **https://play.google.com/store/apps/details?id=eu.ebctech.dump1090**
 
 ---
 
@@ -92,6 +94,52 @@ sources/com/flightaware/android/flightfeeder/analyzers/
 
 ---
 
+## How to Build these Components
+
+GPLv2 requires providing source code with enough context to compile it.
+These components are part of an Android application. The information below
+lets any developer compile these files.
+
+### Requirements
+
+| Tool | Version |
+|------|---------|
+| Android Studio | Hedgehog (2023.1) or newer |
+| Android Gradle Plugin | 8.x |
+| compileSdk | 35 |
+| minSdk | 21 (Android 5.0) |
+| Java source compatibility | Java 8 |
+
+### Package context
+
+All sources live under the package root:
+```
+com.flightaware.android.flightfeeder.analyzers
+```
+
+They depend only on:
+- **Android SDK** (standard `android.*` APIs)
+- Each other within the `com.flightaware.android.flightfeeder` package tree
+
+No external Maven/Gradle dependencies are required to compile these classes
+beyond the Android SDK itself.
+
+### Compiling
+
+1. Create a new Android project in Android Studio (or add to an existing one).
+2. Copy the `sources/com/` tree into `app/src/main/java/`.
+3. Set `compileSdk 35` and `minSdk 21` in `app/build.gradle`.
+4. Build with:
+   ```bash
+   ./gradlew assembleDebug
+   ```
+
+The classes compile stand-alone. Full integration additionally requires
+implementations of `eu.ebctech.dump1090.service.MyService` and
+`eu.ebctech.dump1090.tools.GlobalServiceStatus` which are application-specific.
+
+---
+
 ## License
 
 All files in `sources/` are licensed under the
@@ -107,5 +155,7 @@ Modified BSD Licence. Its copyright header is preserved in the file.
 
 ## Contact
 
-For questions about this source release: open an issue on
-[github.com/ebc81/dump1090andro](https://github.com/ebc81/dump1090andro)
+For questions about this source release, open an issue in this repository
+or find the app on Google Play:
+
+> https://play.google.com/store/apps/details?id=eu.ebctech.dump1090
