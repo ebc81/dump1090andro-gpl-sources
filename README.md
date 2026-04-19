@@ -147,10 +147,10 @@ com.flightaware.android.flightfeeder.analyzers
 
 They depend only on:
 - **Android SDK** (standard `android.*` APIs)
+- **Google Play Services Maps** (`com.google.android.gms:play-services-maps`) — for `com.google.android.gms.maps.model.LatLng` used in `ILocationProvider`
 - Each other within the `com.flightaware.android.flightfeeder` package tree
 
-No external Maven/Gradle dependencies are required to compile these classes
-beyond the Android SDK itself.
+`LatLng` is the only external type used in the interface files; all other classes require only the Android SDK.
 
 ### Compiling
 
