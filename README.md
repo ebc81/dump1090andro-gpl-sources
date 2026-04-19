@@ -40,34 +40,35 @@ Each file contains a prominent notice of modification per GPLv2 §2(a).
 
 ### Modified from original
 
-| File | Modification |
-|------|-------------|
-| `analyzers/Aircraft.java` | Added file export timestamp tracking |
-| `analyzers/Analyzer.java` | Removed USB/LocationService logic; stubbed `computeRange()`; removed `eu.ebctech` back-import (GPLv2 boundary refactoring, 2025) |
-| `analyzers/AvrFormatActiveMessageQueue.java` | Renamed from `AvrFormatMessageQueue`; queue size reduced |
-| `analyzers/Client.java` | Class body commented out; replaced by custom export layer |
-| `analyzers/NanoWebServer.java` | GPLv2 boundary refactoring (2025): removed `eu.ebctech` back-imports; location access now via `AnalyzerBridge.getLocation()` |
-| `analyzers/util/MovingAverage.java` | Relocated from `flightfeeder.util` to `analyzers.util` |
-| `analyzers/dump1090/Decoder.java` | Import updates; MAX_RANGE extended to 300 nm; GPLv2 boundary refactoring (2025): removed `eu.ebctech` back-imports; location/debug/logging via `AnalyzerBridge` |
-| `analyzers/dump1090/DecodeFramesThread.java` | GPLv2 boundary refactoring (2025): removed all `eu.ebctech` back-imports; export dispatch and status notification via `AnalyzerBridge` interfaces |
-| `analyzers/dump1090/DetectModeSThread.java` | GPLv2 boundary refactoring (2025): removed all `eu.ebctech` back-imports; raw frame export and debug/logging via `AnalyzerBridge` |
-| `analyzers/dump1090/Dump1090.java` | Removed USB/RTL-SDR; replaced with `startEbc()`/`stopEbc()`; removed unused `eu.ebctech` import (GPLv2 boundary refactoring, 2025) |
-| `analyzers/dump1090/GetRtlSdrDataThread.java` | GPLv2 boundary refactoring (2025): replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
-| `analyzers/dump978/ConvertToPhiThread.java` | GPLv2 boundary refactoring (2025): replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
-| `analyzers/dump978/DecodeFramesThread.java` | GPLv2 boundary refactoring (2025): replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
-| `analyzers/dump978/DetectFramesThread.java` | GPLv2 boundary refactoring (2025): replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
-| `analyzers/dump978/GetRtlSdrDataThread.java` | GPLv2 boundary refactoring (2025): replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
-| `analyzers/dump978/ReadTestDataFileThread.java` | GPLv2 boundary refactoring (2025): replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
+| File | Modification compared to original |
+|------|----------------------------------|
+| `analyzers/Aircraft.java` | Added per-aircraft file-export timestamp field and accessors; removed unused `mMessage` field and its accessor methods; made `mSignalStrengthCache` `final` |
+| `analyzers/Analyzer.java` | Removed `getDeviceName()` USB-path utility method; removed `sRange` and `sReadThread` fields; stubbed `computeRange()` to a no-op (range computation delegated to application layer); removed `LocationService` and `android.location` imports |
+| `analyzers/AvrFormatActiveMessageQueue.java` | Renamed from original `AvrFormatMessageQueue`; reduced internal queue capacity |
+| `analyzers/Client.java` | Original TCP client implementation stubbed out; class skeleton retained for binary compatibility |
+| `analyzers/NanoWebServer.java` | Replaced `FlightAware App` and `LocationService` direct references with `AnalyzerBridge.getLocation()` for decoupled location access; removed `BuildConfig` import |
+| `analyzers/util/MovingAverage.java` | Relocated from `com.flightaware.android.flightfeeder.util` to `analyzers.util` sub-package |
+| `analyzers/dump1090/Decoder.java` | Extended `MAX_RANGE` constant from 250 nm to 300 nm; replaced `LocationService` and `BuildConfig` references with `AnalyzerBridge` interface calls |
+| `analyzers/dump1090/DecodeFramesThread.java` | Replaced `FlightAware App` / `MainActivity` local-broadcast mechanism with `AnalyzerBridge.getStatusNotifier()` for decoded-aircraft notification; added export dispatch via `AnalyzerBridge.getExportDispatcher()`; replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()`; updated `MovingAverage` import to `analyzers.util` |
+| `analyzers/dump1090/DetectModeSThread.java` | Replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()`; added raw-frame export dispatch via `AnalyzerBridge.getExportDispatcher()` |
+| `analyzers/dump1090/Dump1090.java` | Removed USB hardware and RTL-SDR integration (`UsbManager`, `UsbDevice`, `RtlTcp`, `RtlTcpProcessListener`); replaced static `start(UsbManager, UsbDevice)` / `stop()` with instance methods for TCP-based socket data input; removed `BuildConfig` import |
+| `analyzers/dump1090/GetRtlSdrDataThread.java` | Replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
+| `analyzers/dump978/ConvertToPhiThread.java` | Replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
+| `analyzers/dump978/DecodeFramesThread.java` | Replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
+| `analyzers/dump978/DetectFramesThread.java` | Replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
+| `analyzers/dump978/GetRtlSdrDataThread.java` | Replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
+| `analyzers/dump978/ReadTestDataFileThread.java` | Replaced `BuildConfig.DEBUG` with `AnalyzerBridge.isDebug()` |
 
-### New files (added by ebctech, 2025 — GPLv2 boundary refactoring)
+### New files (added 2025 — interface decoupling layer)
 
 These files are **new additions** within the GPLv2 component, carrying GPLv2 headers.
-They define the interface boundary that eliminates all reverse dependencies from
-FlightAware code into `eu.ebctech.*` proprietary code.
+They define a stable interface boundary between the FlightAware analyzer components
+and the surrounding application layer, eliminating all direct compile-time dependencies
+on application-specific classes from within the analyzer code.
 
 | File | Purpose |
 |------|---------|
-| `analyzers/AnalyzerBridge.java` | Static registry; provides no-op fallbacks for all interfaces; registered by `eu.ebctech` at startup |
+| `analyzers/AnalyzerBridge.java` | Static registry providing no-op fallbacks for all interfaces; concrete implementations are registered by the application at startup |
 | `analyzers/ILocationProvider.java` | Interface: `getLocation() → LatLng?` |
 | `analyzers/IAnalyzerLogger.java` | Interface: `d/i/e()` log methods |
 | `analyzers/IAnalyzerStatusNotifier.java` | Interface: `onNewAircraftDecoded()` |
@@ -167,9 +168,9 @@ an implementation of the `AnalyzerBridge` interfaces (registered at startup
 from the application layer). The five new interface/bridge files
 (`AnalyzerBridge.java`, `ILocationProvider.java`, `IAnalyzerLogger.java`,
 `IAnalyzerStatusNotifier.java`, `IAnalyzerExportDispatcher.java`) have
-**no dependencies** on `eu.ebctech.*` and compile with only the Android SDK
-and Google Play Services Maps (`com.google.android.gms:play-services-maps`)
-for the `LatLng` type.
+**no dependencies** on application-specific packages and compile with only
+the Android SDK and Google Play Services Maps
+(`com.google.android.gms:play-services-maps`) for the `LatLng` type.
 
 ---
 
