@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Added by ebctech (https://github.com/ebc81), 2025.
  * Part of the GPLv2 boundary refactoring — isolates FlightAware (GPLv2) code
  * from eu.ebctech.* proprietary code.
@@ -30,6 +30,14 @@ public final class AnalyzerBridge {
 
     private static volatile boolean sDebug = false;
 
+    /**
+     * How many seconds of silence before an aircraft is considered stale.
+     * Default is 60 s (safe fallback). The application layer (eu.ebctech) must
+     * call {@link #setStallTimeoutSec} in {@code configureSubServices()} to
+     * override this value before any decoder thread starts.
+     */
+    private static volatile int sStallTimeoutSec = 60;
+
     private static volatile ILocationProvider       sLocationProvider       = null;
     private static volatile IAnalyzerLogger         sLogger                 = null;
     private static volatile IAnalyzerStatusNotifier sStatusNotifier         = null;
@@ -43,6 +51,17 @@ public final class AnalyzerBridge {
 
     public static void setDebug(boolean debug) {
         sDebug = debug;
+    }
+
+    /**
+     * Sets the aircraft stall timeout. Call this from the application layer
+     * (eu.ebctech) in {@code configureSubServices()} before starting any
+     * FlightAware decoder thread.
+     *
+     * @param seconds seconds of silence after which an aircraft is considered stale
+     */
+    public static void setStallTimeoutSec(int seconds) {
+        sStallTimeoutSec = seconds;
     }
 
     public static void registerLocationProvider(@NonNull ILocationProvider provider) {
@@ -79,6 +98,11 @@ public final class AnalyzerBridge {
 
     public static boolean isDebug() {
         return sDebug;
+    }
+
+    /** Returns the aircraft stall timeout in seconds. */
+    public static int getStallTimeoutSec() {
+        return sStallTimeoutSec;
     }
 
     /** Returns current receiver location, or {@code null} if unknown / not registered. */

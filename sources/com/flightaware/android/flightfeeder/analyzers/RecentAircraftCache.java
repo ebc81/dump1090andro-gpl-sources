@@ -1,4 +1,4 @@
-package com.flightaware.android.flightfeeder.analyzers;
+﻿package com.flightaware.android.flightfeeder.analyzers;
 
 import android.text.TextUtils;
 import android.util.LruCache;
@@ -37,7 +37,7 @@ public class RecentAircraftCache {
 		long now = System.currentTimeMillis();
 		for (Aircraft aircraft : planes.values()) {
 			long seen = (now - aircraft.getSeen()) / 1000;
-			if (seen <= 60)
+			if (seen <= AnalyzerBridge.getStallTimeoutSec())
 				aircraftList.add(aircraft);
 		}
 
