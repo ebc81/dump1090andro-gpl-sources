@@ -134,10 +134,10 @@ lets any developer compile these files.
 | Tool | Version |
 |------|---------|
 | Android Studio | Ladybug or newer |
-| Android Gradle Plugin | 9.x |
+| Android Gradle Plugin | 9.x (built with 9.3.1 on Gradle 9.7.0) |
 | compileSdk | 36 |
 | minSdk | 23 (Android 6.0) |
-| Java source compatibility | Java 8 |
+| Java source compatibility | Java 17 |
 
 ### Package context
 
