@@ -1,4 +1,4 @@
-﻿package com.flightaware.android.flightfeeder.analyzers;
+package com.flightaware.android.flightfeeder.analyzers;
 
 import android.text.TextUtils;
 import android.util.LruCache;

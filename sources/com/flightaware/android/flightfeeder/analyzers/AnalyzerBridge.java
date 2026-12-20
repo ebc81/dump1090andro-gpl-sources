@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Added by ebctech (https://github.com/ebc81), 2025.
  * Part of the GPLv2 boundary refactoring — isolates FlightAware (GPLv2) code
  * from eu.ebctech.* proprietary code.
