@@ -3,13 +3,14 @@
  * Copyright (C) FlightAware, LLC
  * Licensed under the GNU General Public License, version 2 (GPLv2).
  *
- * This file has been modified by ebctech (https://github.com/ebc81), 2024-2025.
+ * This file has been modified by ebctech (https://github.com/ebc81), 2024-2026.
  * Modifications:
  *   - Replaced LocationService with AnalyzerBridge.getLocation() (GPLv2 boundary refactoring, 2025)
  *   - Replaced eu.ebctech.dump1090.BuildConfig.DEBUG with AnalyzerBridge.isDebug()
  *   - Replaced LoggerEbc with AnalyzerBridge.getLogger()
  *   - Removed unused GlobalServiceStatus import
  *   - Extended MAX_RANGE from 200 nm to 300 nm
+ *   - Stopped decoding the DF5 identity (squawk) field as an altitude (2026)
  *
  * Source of modified GPLv2 components:
  * https://github.com/ebc81/dump1090andro-gpl-sources
@@ -664,7 +665,8 @@ public class Decoder {
 				aircraft.setSquawk(decodeId13Field(id13Field));
 		}
 
-		if (format == 4 || format == 5 || format == 16 || format == 20) {
+		// DF5 is not listed here: the same bits carry the squawk, not an altitude
+		if (format == 4 || format == 16 || format == 20) {
 			int ac13Field = ((message.mBytes[2] << 8) | message.mBytes[3]) & 0x1FFF;
 			if (ac13Field > 0)
 				aircraft.setAltitude(decodeAc13Field(ac13Field), sNow);
