@@ -136,7 +136,7 @@ lets any developer compile these files.
 | Android Studio | Ladybug or newer |
 | Android Gradle Plugin | 9.x (built with 9.3.1 on Gradle 9.7.0) |
 | compileSdk | 36 |
-| minSdk | 23 (Android 6.0) |
+| minSdk | 24 (Android 7.0) |
 | Java source compatibility | Java 17 |
 
 ### Package context
@@ -157,7 +157,7 @@ They depend only on:
 
 1. Create a new Android project in Android Studio (or add to an existing one).
 2. Copy the `sources/com/` tree into `app/src/main/java/`.
-3. Set `compileSdk 36` and `minSdk 23` in `app/build.gradle`.
+3. Set `compileSdk 36` and `minSdk 24` in `app/build.gradle`.
 4. Build with:
    ```bash
    ./gradlew assembleDebug
