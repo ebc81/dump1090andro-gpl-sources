@@ -3,12 +3,13 @@
  * Copyright (C) FlightAware, LLC
  * Licensed under the GNU General Public License, version 2 (GPLv2).
  *
- * This file has been modified by ebctech (https://github.com/ebc81), 2024-2025.
+ * This file has been modified by ebctech (https://github.com/ebc81), 2024-2026.
  * Modifications:
  *   - Added m_last_file_export_timestanp_ms field for file export timestamp tracking
  *   - Added setTimeStampFileExport() / getTimeStampFileExport() accessors
  *   - Commented out unused mMessage / getMessage() / setMessage() members
  *   - Changed mSignalStrengthCache to private final
+ *   - Kept leading zeros in the ICAO address, e.g. 0D1234 (2026)
  *
  * Source of modified GPLv2 components:
  * https://github.com/ebc81/dump1090andro-gpl-sources
@@ -71,7 +72,8 @@ public class Aircraft {
 	}
 
 	public Aircraft(int addr) {
-		mIcao = Integer.toHexString(addr).toUpperCase(Locale.US).trim();
+		// Always 6 digits: RecentAircraftCache rejects anything else
+		mIcao = String.format(Locale.US, "%06X", addr);
 	}
 
 	public void addRawPosition(RawPosition rawPosition, boolean odd) {

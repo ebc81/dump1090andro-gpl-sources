@@ -42,7 +42,7 @@ Each file contains a prominent notice of modification per GPLv2 §2(a).
 
 | File | Modification compared to original |
 |------|----------------------------------|
-| `analyzers/Aircraft.java` | Added per-aircraft file-export timestamp field and accessors; removed unused `mMessage` field and its accessor methods; made `mSignalStrengthCache` `final` |
+| `analyzers/Aircraft.java` | Added per-aircraft file-export timestamp field and accessors; removed unused `mMessage` field and its accessor methods; made `mSignalStrengthCache` `final`; ICAO addresses keep their leading zeros |
 | `analyzers/Analyzer.java` | Removed `getDeviceName()` USB-path utility method; removed `sRange` and `sReadThread` fields; stubbed `computeRange()` to a no-op (range computation delegated to application layer); removed `LocationService` and `android.location` imports |
 | `analyzers/AvrFormatActiveMessageQueue.java` | Renamed from original `AvrFormatMessageQueue`; reduced internal queue capacity |
 | `analyzers/Client.java` | Original TCP client implementation stubbed out; class skeleton retained for binary compatibility |
