@@ -3,11 +3,12 @@
  * Copyright (C) FlightAware, LLC
  * Licensed under the GNU General Public License, version 2 (GPLv2).
  *
- * This file has been modified by ebctech (https://github.com/ebc81), 2024-2025.
+ * This file has been modified by ebctech (https://github.com/ebc81), 2024-2026.
  * Modifications:
  *   - Replaced eu.ebctech export dispatch with AnalyzerBridge.getExportDispatcher() (GPLv2 boundary refactoring, 2025)
  *   - Replaced eu.ebctech.dump1090.BuildConfig.DEBUG with AnalyzerBridge.isDebug()
  *   - Replaced LoggerEbc with AnalyzerBridge.getLogger()
+ *   - Fixed an integer overflow in the signal power of strong signals (2026)
  *
  * Source of modified GPLv2 components:
  * https://github.com/ebc81/dump1090andro-gpl-sources
@@ -417,7 +418,8 @@ public class DetectModeSThread extends Thread {
 			int k;
 
 			for (k = 0; k < signal_len; ++k) {
-				int mag = mVector[i + 19 + k];
+				// long and capped at full scale: the square of a strong signal does not fit into an int
+				long mag = Math.min(mVector[i + 19 + k], 65535);
 				scaled_signal_power += mag * mag;
 			}
 

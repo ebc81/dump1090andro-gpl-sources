@@ -11,6 +11,8 @@
  *   - Removed unused GlobalServiceStatus import
  *   - Extended MAX_RANGE from 200 nm to 300 nm
  *   - Stopped decoding the DF5 identity (squawk) field as an altitude (2026)
+ *   - Fixed the sign of the selected heading in type 29 subtype 1 messages (2026)
+ *   - Start with a new Aircraft when one returns after the stall timeout (2026)
  *
  * Source of modified GPLv2 components:
  * https://github.com/ebc81/dump1090andro-gpl-sources
@@ -647,7 +649,8 @@ public class Decoder {
 		boolean positionFound = false;
 
 		Aircraft aircraft = RecentAircraftCache.get(icao);
-		if (aircraft == null) {
+		// After the timeout start from scratch, otherwise the old position and callsign reappear
+		if (aircraft == null || sNow - aircraft.getSeen() > AnalyzerBridge.getStallTimeoutSec() * 1000L) {
 			aircraft = new Aircraft(icao);
 			AnalyzerBridge.getLogger().i("Decoder RecentAircraftCache.add " + icao);
 			RecentAircraftCache.add(icao, aircraft);
@@ -955,15 +958,11 @@ public class Decoder {
 
 					// Heading
 					if ((message.mBytes[7] & 0x4) == 0x4) { // validity check
-						int selectedHeading = ((message.mBytes[7] << 7) | (message.mBytes[8] >> 1)) & 0xFF;
+						// 9 bit two's complement (sign bit first), read as unsigned: 0 to 359 degrees
+						int selectedHeading = ((message.mBytes[7] << 7) | (message.mBytes[8] >> 1)) & 0x1FF;
 						selectedHeading = (int) Math
 								.round(selectedHeading * 180.0 / 256);
-						if ((message.mBytes[7] & 0x10) == 0x10) // negative bit
-							selectedHeading *= -1;
-
-						if (selectedHeading < 0)
-							selectedHeading += 360;
-						else if (selectedHeading == 360)
+						if (selectedHeading == 360)
 							selectedHeading = 0;
 
 						aircraft.setSelectedHeading(selectedHeading);
